@@ -5,7 +5,8 @@
 function escapeHtml(value) {
   const div = document.createElement("div");
   div.textContent = value || "";
-  return div.innerHTML;
+  // innerHTML leaves quotes alone, which would cut off attribute values.
+  return div.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 // Minimal markdown-style formatting for event descriptions: **bold**,

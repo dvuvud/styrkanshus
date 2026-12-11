@@ -127,7 +127,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     return `
     <div class="card">
-      <p class="eyebrow">${escapeHtml(event.date || "")}</p>
+      ${event.date ? `<p class="eyebrow">${escapeHtml(event.date)}</p>` : ""}
       <h3>${escapeHtml(event.title || "")}</h3>
       ${descriptionMarkup}
       ${
@@ -205,7 +205,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       <div>
         <div class="role">${escapeHtml(member.role || "")}</div>
-        <div>${escapeHtml(member.name || "")}</div>
+        <div class="board-name">${escapeHtml(member.name || "")}</div>
+        ${member.email ? `<div><a href="mailto:${escapeHtml(member.email.trim())}">${escapeHtml(member.email.trim())}</a></div>` : ""}
+        ${member.phone ? `<div><a href="tel:${escapeHtml(member.phone.replace(/[^+\d]/g, ""))}">${escapeHtml(member.phone)}</a></div>` : ""}
+        ${member.description ? `<div class="event-description board-description">${renderRichText(member.description)}</div>` : ""}
       </div>
     </div>`;
   };

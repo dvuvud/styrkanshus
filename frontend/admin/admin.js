@@ -42,6 +42,9 @@ const SECTIONS = {
     fields: [
       { key: "name", label: "Namn", type: "text", placeholder: "Namn" },
       { key: "role", label: "Roll", type: "text", placeholder: "t.ex. Ordförande" },
+      { key: "email", label: "E-post (valfritt)", type: "email", placeholder: "namn@exempel.se" },
+      { key: "phone", label: "Telefon (valfritt)", type: "tel", placeholder: "070-123 45 67" },
+      { key: "description", label: "Övrig text (valfritt)", type: "richtext", placeholder: "T.ex. ansvarsområde eller en kort presentation" },
       {
         key: "photo",
         label: "Foto",
@@ -256,7 +259,7 @@ function fieldMarkup(tab, item, index, field) {
 
   return `
     <label>${field.label}</label>
-    <input type="text" data-action="edit-field" data-tab="${tab}" data-field="${field.key}" data-index="${index}" value="${escapeHtml(item[field.key])}" placeholder="${escapeHtml(field.placeholder)}">`;
+    <input type="${field.type}" data-action="edit-field" data-tab="${tab}" data-field="${field.key}" data-index="${index}" value="${escapeHtml(item[field.key])}" placeholder="${escapeHtml(field.placeholder)}">`;
 }
 
 function rowSummary(config, item, index) {
@@ -277,6 +280,8 @@ function rowMarkup(tab, config, item, index) {
       <div class="event-row-head">
         <span class="event-row-title">${rowSummary(config, item, index)}</span>
         <div class="event-row-actions">
+          <button type="button" class="link-button" data-action="move-up" data-tab="${tab}" data-index="${index}" ${index === 0 ? "disabled" : ""}>Flytta upp</button>
+          <button type="button" class="link-button" data-action="move-down" data-tab="${tab}" data-index="${index}" ${index === state.data[tab].items.length - 1 ? "disabled" : ""}>Flytta ner</button>
           <button type="button" class="link-button" data-action="toggle-row" data-tab="${tab}" data-index="${index}">${expanded ? "Stäng" : "Redigera"}</button>
           <button type="button" class="link-button" data-action="remove-row" data-tab="${tab}" data-index="${index}">Ta bort</button>
         </div>
@@ -452,7 +457,14 @@ root.addEventListener("click", (event) => {
     const item = state.data[tab].items[index];
     item._expanded = !item._expanded;
     renderEditor();
+  } else if (action === "move-up" || action === "move-down") {
+    const items = state.data[tab].items;
+    const other = index + (action === "move-up" ? -1 : 1);
+    if (other < 0 || other >= items.length) return;
+    [items[index], items[other]] = [items[other], items[index]];
+    renderEditor();
   } else if (action === "remove-row") {
+    if (!window.confirm("Vill du ta bort den här posten?")) return;
     state.data[tab].items.splice(index, 1);
     renderEditor();
   } else if (action === "remove-image") {
