@@ -69,53 +69,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const PREVIEW_LENGTH = 140;
 
-  // Truncates already-rendered HTML at a text-character boundary without
-  // ever cutting inside a tag: walks the DOM (not the markup string), so
-  // bold, italic, links, and list items still render correctly in the
-  // shortened preview, and a partly-shown list just has fewer <li>s rather
-  // than broken markup.
-  const truncateHtml = (html, maxLength) => {
-    const container = document.createElement("div");
-    container.innerHTML = html;
-    const state = { remaining: maxLength, truncated: false };
-
-    const walk = (node) => {
-      if (state.remaining <= 0) return false; // caller should remove this node
-
-      if (node.nodeType === Node.TEXT_NODE) {
-        const text = node.textContent;
-        if (text.length <= state.remaining) {
-          state.remaining -= text.length;
-          return true;
-        }
-        const lastSpace = text.lastIndexOf(" ", state.remaining);
-        const cut = lastSpace > 20 ? lastSpace : state.remaining;
-        node.textContent = text.slice(0, cut) + "…";
-        state.remaining = 0;
-        state.truncated = true;
-        return true;
-      }
-
-      if (node.nodeType === Node.ELEMENT_NODE) {
-        Array.from(node.childNodes).forEach((child) => {
-          if (state.remaining <= 0) {
-            node.removeChild(child);
-            state.truncated = true;
-          } else if (!walk(child)) {
-            node.removeChild(child);
-          }
-        });
-      }
-      return true;
-    };
-
-    walk(container);
-    return { html: container.innerHTML, truncated: state.truncated };
+  // The collapsed preview is plain text, so it never ends halfway into a list.
+  const preview140 = (html) => {
+    const el = document.createElement("div");
+    el.innerHTML = html.replace(/<br>|<\/li>|<li>/g, " ");
+    const text = el.textContent.replace(/\s+/g, " ").trim();
+    if (text.length <= PREVIEW_LENGTH) return { html, truncated: false };
+    const cut = text.lastIndexOf(" ", PREVIEW_LENGTH);
+    return { html: escapeHtml(text.slice(0, cut > 20 ? cut : PREVIEW_LENGTH)) + "…", truncated: true };
   };
 
   const eventCard = (event, index) => {
     const fullHtml = renderRichText(event.description || "");
-    const { html: previewHtml, truncated } = truncateHtml(fullHtml, PREVIEW_LENGTH);
+    const { html: previewHtml, truncated } = preview140(fullHtml);
     const uid = `event-desc-${index}`;
 
     const descriptionMarkup = truncated

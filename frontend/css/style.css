@@ -528,3 +528,21 @@ input, textarea {
 #admin-status { min-height: 1.4em; }
 #admin-status.error { color: var(--color-error); }
 #admin-status.success { color: var(--color-success); }
+
+/* ---------- Visual refresh ---------- */
+.hero, .page-hero { background: var(--color-lavender-light); }
+.hero { padding: 80px 0; }
+.hero-layout { display: flex; align-items: center; justify-content: space-between; gap: 48px; }
+.hero-content { max-width: 620px; }
+.hero-art { width: min(340px, 32vw); }
+.button { background: var(--color-lavender-deep); border-radius: 999px; }
+.button:hover { background: var(--color-navy-deep); }
+.card { border: none; border-radius: 14px; box-shadow: 0 2px 14px rgba(30, 51, 85, 0.08); }
+.feature-item { border: none; background: var(--color-lavender-pale); border-radius: 14px; padding: 26px; }
+#events-preview { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.site-footer a { text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+@media (max-width: 780px) {
+  .hero { padding: 48px 0; }
+  .hero-art { display: none; }
+}
